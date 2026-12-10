@@ -25,11 +25,15 @@ def custom(variante):
         o["disable-change-id"] = "Y"
         # invisible de fabrica (el panel lo puede apagar por equipo)
         d["approve-mode"] = "password"; d["verification-method"] = "use-permanent-password"; d["allow-hide-cm"] = "Y"
+    elif variante == "android":
+        # Android no puede ocultarse ni tiene donde poner clave permanente: acepta con clic o clave temporal
+        c["conn-type"] = "incoming"; c["disable-ab"] = "Y"; c["disable-account"] = "Y"
+        d["approve-mode"] = "both"; d["verification-method"] = "use-both-passwords"
     else:
         d["verification-method"] = "use-both-passwords"
     return base64.b64encode(json.dumps(c).encode()).decode()
 
-for variante, archivo in [("cliente","clientes"),("tecnico","tecnicos")]:
+for variante, archivo in [("cliente","clientes"),("tecnico","tecnicos"),("android","android")]:
     env = {"server":SERVER,"serverPort":"21116","key":KEY,"apiServer":API,"custom":custom(variante),
         "uuid":"remotevip-"+variante,
         "iconlink_url":RAW+"/icon.png#","iconlink_uuid":"x","iconlink_file":"x",
@@ -39,6 +43,6 @@ for variante, archivo in [("cliente","clientes"),("tecnico","tecnicos")]:
         "themeMeColor":"","urlLink":"https://sistemasvip.com","downloadLink":"https://remoto.sistemasvip.com/manual",
         "delayFix":"false","rdgen":"true","xOffline":"false","removeNewVersionNotif":"true",
         "update_public_key":"","compname":"SistemasVIP","androidappid":"com.sistemasvip.remotevip",
-        "filename":"RemoteVIP-"+("Cliente" if variante=="cliente" else "Tecnico")}
+        "filename":"RemoteVIP-"+{"cliente":"Cliente","tecnico":"Tecnico","android":"Android"}[variante]}
     json.dump(env, open(os.path.join(D,archivo+".json"),"w"), indent=1)
     print(archivo, "ok")
