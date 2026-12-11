@@ -13,9 +13,10 @@ PERMISOS.update({"access-mode":"full","enable-record-session":"N","enable-camera
     "custom-rendezvous-server":SERVER,"relay-server":SERVER,"api-server":API,"key":KEY})
 
 def custom(variante):
-    c = {"app-name":"RemoteVIP","override-settings":dict(PERMISOS),"default-settings":{}}
+    app = "SoporteRemoto" if variante == "neutro" else "RemoteVIP"
+    c = {"app-name":app,"override-settings":dict(PERMISOS),"default-settings":{}}
     o, d = c["override-settings"], c["default-settings"]
-    if variante == "cliente":
+    if variante in ("cliente", "neutro"):
         c["conn-type"] = "incoming"            # solo recibe conexiones
         c["disable-settings"] = "Y"            # sin configuracion
         c["disable-ab"] = "Y"; c["disable-account"] = "Y"; c["disable-installation"] = "N"
@@ -33,16 +34,17 @@ def custom(variante):
         d["verification-method"] = "use-both-passwords"
     return base64.b64encode(json.dumps(c).encode()).decode()
 
-for variante, archivo in [("cliente","clientes"),("tecnico","tecnicos"),("android","android")]:
+for variante, archivo in [("cliente","clientes"),("tecnico","tecnicos"),("android","android"),("neutro","neutro")]:
+    neutro = variante == "neutro"
     env = {"server":SERVER,"serverPort":"21116","key":KEY,"apiServer":API,"custom":custom(variante),
         "uuid":"remotevip-"+variante,
-        "iconlink_url":RAW+"/icon.png#","iconlink_uuid":"x","iconlink_file":"x",
-        "logolink_url":RAW+"/logo.png#","logolink_uuid":"x","logolink_file":"x",
+        "iconlink_url":RAW+("/icon-neutro.png#" if neutro else "/icon.png#"),"iconlink_uuid":"x","iconlink_file":"x",
+        "logolink_url":"false" if neutro else RAW+"/logo.png#","logolink_uuid":"x","logolink_file":"x",
         "privacylink_url":"false","privacylink_uuid":"false","privacylink_file":"false",
-        "appname":"RemoteVIP","genurl":"","themeColor":"#1e5bd8","themeSurfaceLight":"","themeSurfaceDark":"",
-        "themeMeColor":"","urlLink":"https://sistemasvip.com","downloadLink":"https://remoto.sistemasvip.com/manual",
+        "appname":"SoporteRemoto" if neutro else "RemoteVIP","genurl":"","themeColor":"#26a69a" if neutro else "#1e5bd8","themeSurfaceLight":"","themeSurfaceDark":"",
+        "themeMeColor":"","urlLink":"https://rustdesk.com" if neutro else "https://sistemasvip.com","downloadLink":"https://rustdesk.com/download" if neutro else "https://remoto.sistemasvip.com/manual",
         "delayFix":"false","rdgen":"true","xOffline":"false","removeNewVersionNotif":"true",
-        "update_public_key":"","compname":"SistemasVIP","androidappid":"com.sistemasvip.remotevip",
-        "filename":"RemoteVIP-"+{"cliente":"Cliente","tecnico":"Tecnico","android":"Android"}[variante]}
+        "update_public_key":"","compname":"Soporte Remoto" if neutro else "SistemasVIP","androidappid":"com.sistemasvip.remotevip",
+        "filename":("SoporteRemoto" if neutro else "RemoteVIP-"+{"cliente":"Cliente","tecnico":"Tecnico","android":"Android","neutro":"Neutro"}[variante])}
     json.dump(env, open(os.path.join(D,archivo+".json"),"w"), indent=1)
     print(archivo, "ok")
