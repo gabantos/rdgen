@@ -352,6 +352,25 @@ jobs:
           Invoke-WebRequest -Uri https://raw.githubusercontent.com/bryangerlach/rdgen/refs/heads/master/.github/patches/themeColors.py -OutFile themeColors.py
           python themeColors.py
 
+      - name: RemoteVIP - ocultar ventana de conexion de la barra de tareas
+        shell: python
+        run: |
+          import re
+          p = "flutter/lib/main.dart"
+          s = open(p, encoding="utf-8").read()
+          i = s.index("hideCmWindow({bool isStartup = false}) async {")
+          j = s.index("void _runApp(", i)
+          body = s[i:j]
+          nb, n = re.subn(r"(\n(\s*)bind\.mainHideDock\(\);)", r"\1\n\2await windowManager.setSkipTaskbar(true);", body)
+          assert n >= 2, "hideCmWindow: patron no encontrado (%d)" % n
+          s = s[:i] + nb + s[j:]
+          k = s.index("showCmWindow({bool isStartup = false}) async {")
+          a = "await windowManager.setOpacity(1);\n"
+          m = s.index(a, s.index("} else if (_isCmReadyToShow) {", k))
+          s = s[:m] + a + "      await windowManager.setSkipTaskbar(false);\n" + s[m+len(a):]
+          open(p, "w", encoding="utf-8").write(s)
+          print("RemoteVIP skipTaskbar OK, hide:", n)
+
       - name: Patch remote printer port to spool file
         shell: python
         run: |
